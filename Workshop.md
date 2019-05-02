@@ -67,15 +67,15 @@ Note: If you use the Google Cloud Shell for this tutorial then you don't need to
 
 1.  Install app dependencies:
 
-        cd angular && npm install
+        npm install
 
 1.  Build the app:
 
-        npm run build
+        npm run build:all
 
 1.  Run the app:
 
-        npm run serve
+        npm run serve:ssr
 
 1.  Change Web Preview port to 4200.
 
@@ -186,6 +186,10 @@ Note: If you use the Google Cloud Shell for this tutorial then you don't need to
     Deploy with the following command:
 
         gcloud builds submit --config cloudbuild.yaml .
+
+1.  Setup a Build Trigger for automatic deployments:
+
+    https://cloud.google.com/cloud-build/docs/running-builds/automate-builds
 
 ## Debugging the app
 
