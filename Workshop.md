@@ -1,0 +1,127 @@
+# ng-conf 2019 workshop
+
+## Things you need
+
+* Node.js
+* Google account
+* Firebase Tools
+* Google Cloud SDK
+
+Note: If you use the Google Cloud Shell for this tutorial then you don't need to install anything locally.
+
+## Getting Started
+
+1.  Clone the repository:
+
+        git clone git@github.com:jamesdaniels/onSnapshot.git \
+          && cd onSnapshot
+
+1.  Read about Firebase:
+
+    https://firebase.google.com
+
+1.  Read about Google Cloud Run:
+
+    https://cloud.google.com/run
+
+1.  Take a look at our demo Angular Universal application:
+
+    https://github.com/jamesdaniels/onSnapshot
+
+1.  Do the Cloud Run quickstart:
+
+    https://cloud.google.com/run/docs/quickstarts/prebuilt-deploy
+
+## Running our app
+
+1.  Do the **Before you Begin** in the Google Cloud Source Repositories
+    quickstart:
+
+    https://cloud.google.com/source-repositories/docs/quickstart#before-you-begin
+
+1.  Go to https://console.cloud.google.com and open the Cloud Shell.
+
+1.  Create a new repository:
+
+        gcloud source repos create onSnapshot
+
+1.  Clone the new repository:
+
+        gcloud source repos clone onSnapshot && cd onSnapshot
+
+1.  Add https://github.com/jamesdaniels/onSnapshot as a remote:
+
+        git remote add upstream https://github.com/jamesdaniels/onSnapshot
+
+1.  Pull `master` from `upstream`:
+
+        git pull upstream master
+
+1.  Push `master` to `origin`:
+
+        git push origin master
+
+1.  Install app dependencies:
+
+        cd angular && npm install
+
+1.  Build the app:
+
+        npm run build
+
+1.  Run the app:
+
+        npm run serve
+
+1.  Change Web Preview port to 4200.
+
+1.  Open the Web Preview.
+
+    Note: The Service Worker takes over and we don't get server-side rendering.
+
+1.  Try curling the preview from Mac (hint: it doesn't work).
+
+1.  Open a 2nd Cloud Shell to curl the app:
+
+        curl localhost:4200
+
+    Note: We get a fully server-side rendered response.
+
+1.  Stop the app.
+
+## Deploying our app
+
+1.  Do the 2nd Cloud Run quickstart, except use the onSnapshot code:
+
+    https://cloud.google.com/run/docs/quickstarts/build-and-deploy
+
+        gcloud builds submit --tag gcr.io/[PROJECT_ID]/universal
+        gcloud beta run deploy --image gcr.io/[PROJECT-ID]/universal
+
+    where `[PROJECT_ID]` is your Cloud project ID. Choose to allow
+    unauthenticated requests.
+
+1.  Open the URL printed to the terminal to see the app.
+
+    Note: Again notice that the Service worker takes over and we don't get
+    the server-side rendered HTML.
+
+1.  Curl the app:
+
+        curl [YOUR_APP_URL]
+
+    Note: Notice that when curling you _do_ get the server-side rendered HTML.
+
+## Appendix
+
+1.  Enable the Stackdriver Profiler API:
+
+    https://console.cloud.google.com/apis/library/cloudprofiler.googleapis.com
+
+1.  Enable the Stackdriver Error Reporting API:
+
+    https://console.cloud.google.com/apis/library/clouderrorreporting.googleapis.com
+
+1.  Enable the Cloud Build API
+
+    https://console.cloud.google.com/apis/library/cloudbuild.googleapis.com
