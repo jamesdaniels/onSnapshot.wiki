@@ -112,6 +112,50 @@ Note: If you use the Google Cloud Shell for this tutorial then you don't need to
 
     Note: Notice that when curling you _do_ get the server-side rendered HTML.
 
+## Debugging the app
+
+1.  Install the Google Stackdriver agents:
+
+        npm i --save @google-cloud/trace-agent @google-cloud/debug-agent @google-cloud/profiler
+
+1.  Add them to the top of `server.ts`:
+
+        import * as TraceAgent from '@google-cloud/trace-agent';
+        TraceAgent.start();
+
+        import * as Profiler from '@google-cloud/profiler';
+        Profiler.start();
+
+        import * as DebugAgent from '@google-cloud/debug-agent';
+        DebugAgent.start();
+
+## Deploying our app using Cloud Build
+
+1.  Add a `cloudbuild.yaml` file:
+
+        steps:
+        # build the base image using Kaniko for caching
+        - name: 'gcr.io/kaniko-project/executor:latest'
+          waitFor: '-'
+          id: DOCKER_BUILD
+          args:
+          - --destination=gcr.io/$PROJECT_ID/universal:$BUILD_ID
+          - --cache=true
+
+        # deploy the container to Cloud Run
+        - name: 'gcr.io/cloud-builders/gcloud'
+          args:
+          - beta
+          - run
+          - deploy
+          - universal
+          - --image=gcr.io/$PROJECT_ID/universal:$BUILD_ID
+          - --region=us-central1
+          id: DEPLOY_CLOUD_RUN
+          waitFor: DOCKER_BUILD
+
+        images: gcr.io/$PROJECT_ID/universal
+
 ## Appendix
 
 1.  Enable the Stackdriver Profiler API:
