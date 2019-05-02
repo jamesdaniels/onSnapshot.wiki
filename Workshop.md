@@ -95,6 +95,43 @@ Note: If you use the Google Cloud Shell for this tutorial then you don't need to
 
     https://cloud.google.com/run/docs/quickstarts/build-and-deploy
 
+    Add this `.gcloudignore` file:
+
+        dist
+        node_modules
+        public
+
+        functions/node_modules
+        functions/lib
+
+    Add this `Dockerfile`:
+
+        # Use the official Node.js 10 image.
+        # https://hub.docker.com/_/node
+        FROM node:10
+
+        # Create and change to the app directory.
+        WORKDIR /usr/src/app
+
+        # Copy application dependency manifests to the container image.
+        # A wildcard is used to ensure both package.json AND package-lock.json are copied.
+        # Copying this separately prevents re-running npm install on every code change.
+        COPY package.json package*.json ./
+
+        # Install dependencies.
+        RUN npm i
+
+        # Copy local code to the container image.
+        COPY . .
+
+        # Build the application
+        RUN npm run build:ssr
+
+        # # Run the web service on container startup.
+        CMD [ "npm", "run", "serve:ssr" ]
+
+    Use these commands to deploy:
+
         gcloud builds submit --tag gcr.io/[PROJECT_ID]/universal
         gcloud beta run deploy --image gcr.io/[PROJECT-ID]/universal
 
@@ -112,24 +149,9 @@ Note: If you use the Google Cloud Shell for this tutorial then you don't need to
 
     Note: Notice that when curling you _do_ get the server-side rendered HTML.
 
-## Debugging the app
-
-1.  Install the Google Stackdriver agents:
-
-        npm i --save @google-cloud/trace-agent @google-cloud/debug-agent @google-cloud/profiler
-
-1.  Add them to the top of `server.ts`:
-
-        import * as TraceAgent from '@google-cloud/trace-agent';
-        TraceAgent.start();
-
-        import * as Profiler from '@google-cloud/profiler';
-        Profiler.start();
-
-        import * as DebugAgent from '@google-cloud/debug-agent';
-        DebugAgent.start();
-
 ## Deploying our app using Cloud Build
+
+1.  Read https://cloud.google.com/run/docs/continuous-deployment.
 
 1.  Add a `cloudbuild.yaml` file:
 
@@ -155,6 +177,27 @@ Note: If you use the Google Cloud Shell for this tutorial then you don't need to
           waitFor: DOCKER_BUILD
 
         images: gcr.io/$PROJECT_ID/universal
+
+    Deploy with the following command:
+
+        gcloud builds submit --config cloudbuild.yaml .
+
+## Debugging the app
+
+1.  Install the Google Stackdriver agents:
+
+        npm i --save @google-cloud/trace-agent @google-cloud/debug-agent @google-cloud/profiler
+
+1.  Add them to the top of `server.ts`:
+
+        import * as TraceAgent from '@google-cloud/trace-agent';
+        TraceAgent.start();
+
+        import * as Profiler from '@google-cloud/profiler';
+        Profiler.start();
+
+        import * as DebugAgent from '@google-cloud/debug-agent';
+        DebugAgent.start();
 
 ## Appendix
 
