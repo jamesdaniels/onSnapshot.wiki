@@ -53,9 +53,13 @@ Note: If you use the Google Cloud Shell for this tutorial then you don't need to
 
         git remote add upstream https://github.com/jamesdaniels/onSnapshot
 
-1.  Pull `master` from `upstream`:
+1.  Pull from `upstream`:
 
-        git pull upstream master
+        git pull upstream
+
+1.  Checkout `master`:
+
+        git checkout master
 
 1.  Push `master` to `origin`:
 
