@@ -129,7 +129,7 @@ Note: If you use the Google Cloud Shell for this tutorial then you don't need to
         COPY . .
 
         # Build the application
-        RUN npm run build:ssr
+        RUN npm run build:all
 
         # # Run the web service on container startup.
         CMD [ "npm", "run", "serve:ssr" ]
@@ -162,7 +162,7 @@ Note: If you use the Google Cloud Shell for this tutorial then you don't need to
         steps:
         # build the base image using Kaniko for caching
         - name: 'gcr.io/kaniko-project/executor:latest'
-          waitFor: '-'
+          waitFor: ['-']
           id: DOCKER_BUILD
           args:
           - --destination=gcr.io/$PROJECT_ID/universal:$BUILD_ID
@@ -178,9 +178,10 @@ Note: If you use the Google Cloud Shell for this tutorial then you don't need to
           - --image=gcr.io/$PROJECT_ID/universal:$BUILD_ID
           - --region=us-central1
           id: DEPLOY_CLOUD_RUN
-          waitFor: DOCKER_BUILD
+          waitFor: [DOCKER_BUILD]
 
-        images: gcr.io/$PROJECT_ID/universal
+        images: ['gcr.io/$PROJECT_ID/universal']
+
 
     Deploy with the following command:
 
